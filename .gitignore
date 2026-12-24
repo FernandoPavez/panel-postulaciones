@@ -1,0 +1,5 @@
+node_modules
+dist
+# Los respaldos tienen postulaciones reales.
+respaldo-postulaciones*.json
+.wrangler

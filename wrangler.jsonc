@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Es también el comienzo de la dirección: panel-postulaciones.<mi-cuenta>.workers.dev
+  "name": "panel-postulaciones",
+  "compatibility_date": "2026-12-17",
+  // No hay código en el servidor: Cloudflare solo entrega los archivos compilados.
+  "assets": {
+    "directory": "./dist"
+  },
+  "dev": {
+    "port": 5182
+  }
+}
