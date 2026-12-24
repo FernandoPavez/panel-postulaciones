@@ -14,6 +14,7 @@ interface Props {
 
 export function Fila({ postulacion, seguimiento, hoy, alEditar, alInsistir, alCerrar }: Props) {
   const { cargo, empresa, etapa, enlace, notas, insistencias } = postulacion;
+  const requiereAccion = seguimiento.accion !== 'esperar' && seguimiento.accion !== 'ninguna';
 
   return (
     <li className="fila">
@@ -37,23 +38,36 @@ export function Fila({ postulacion, seguimiento, hoy, alEditar, alInsistir, alCe
 
       <div className="fila-estado">
         <p className="etapa">{NOMBRES_DE_ETAPA[etapa]}</p>
-        <p>{describirSeguimiento(postulacion, seguimiento, hoy)}</p>
+        <p className={requiereAccion ? 'pendiente' : undefined}>
+          {describirSeguimiento(postulacion, seguimiento, hoy)}
+        </p>
         {insistencias > 0 && <p>{describirInsistencias(insistencias)}</p>}
       </div>
 
       <div className="fila-botones">
         {seguimiento.accion === 'insistir' && (
-          <button type="button" className="boton-principal" onClick={() => alInsistir(postulacion)}>
+          <button
+            type="button"
+            className="boton-principal"
+            aria-label={`Ya insistí con ${empresa}`}
+            onClick={() => alInsistir(postulacion)}
+          >
             Ya insistí
           </button>
         )}
         {seguimiento.accion === 'darPorCerrada' && (
-          <button type="button" className="boton-principal" onClick={() => alCerrar(postulacion)}>
+          <button
+            type="button"
+            className="boton-principal"
+            aria-label={`Dar por cerrada la postulación a ${empresa}`}
+            onClick={() => alCerrar(postulacion)}
+          >
             Dar por cerrada
           </button>
         )}
         <button
           type="button"
+          className="boton-discreto"
           aria-label={`Editar ${cargo} en ${empresa}`}
           onClick={() => alEditar(postulacion)}
         >

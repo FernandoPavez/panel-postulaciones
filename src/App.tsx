@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { crearPostulacion, editarPostulacion, registrarInsistencia } from './cambios.ts';
+import { Aviso } from './componentes/Aviso.tsx';
 import { Encabezado } from './componentes/Encabezado.tsx';
 import { Formulario } from './componentes/Formulario.tsx';
 import { Grupo } from './componentes/Grupo.tsx';
@@ -13,8 +14,7 @@ import { usarPostulaciones } from './usarPostulaciones.ts';
 
 export function App() {
   const origen = usarOrigen();
-  const { postulaciones, agregar, actualizar, eliminar, reemplazarTodas } =
-    usarPostulaciones(origen);
+  const { postulaciones, aviso, ...cambios } = usarPostulaciones(origen);
   const [formularioAbierto, setFormularioAbierto] = useState(false);
   const [enEdicion, setEnEdicion] = useState<Postulacion | null>(null);
 
@@ -28,25 +28,39 @@ export function App() {
 
   function guardar(datos: DatosDelFormulario) {
     if (enEdicion === null) {
-      agregar(crearPostulacion(datos));
+      cambios.agregar(crearPostulacion(datos), `Postulación a ${datos.empresa} agregada.`);
     } else {
-      actualizar(editarPostulacion(enEdicion, datos));
+      cambios.actualizar(
+        editarPostulacion(enEdicion, datos),
+        `Cambios guardados en ${datos.empresa}.`,
+      );
     }
     setFormularioAbierto(false);
   }
 
-  function confirmarEliminacion(postulacion: Postulacion) {
-    const pregunta = `¿Eliminar la postulación a ${postulacion.empresa}? No se puede deshacer.`;
-    if (window.confirm(pregunta)) {
-      eliminar(postulacion.id);
-      setFormularioAbierto(false);
-    }
+  function eliminar(postulacion: Postulacion) {
+    cambios.eliminar(postulacion.id, `Postulación a ${postulacion.empresa} eliminada.`);
+    setFormularioAbierto(false);
+  }
+
+  function insistir(postulacion: Postulacion) {
+    cambios.actualizar(
+      registrarInsistencia(postulacion, hoy),
+      `Anotado: hoy insististe con ${postulacion.empresa}.`,
+    );
+  }
+
+  function darPorCerrada(postulacion: Postulacion) {
+    cambios.actualizar(
+      { ...postulacion, etapa: 'sinRespuesta' },
+      `${postulacion.empresa} pasó a Cerradas.`,
+    );
   }
 
   const accionesDeFila = {
     alEditar: abrirFormulario,
-    alInsistir: (postulacion: Postulacion) => actualizar(registrarInsistencia(postulacion, hoy)),
-    alCerrar: (postulacion: Postulacion) => actualizar({ ...postulacion, etapa: 'sinRespuesta' }),
+    alInsistir: insistir,
+    alCerrar: darPorCerrada,
   };
 
   return (
@@ -59,19 +73,40 @@ export function App() {
       />
       <main>
         {postulaciones.length > 0 && <Leyenda />}
+        {postulaciones.length === 0 && (
+          <p className="sin-postulaciones">
+            Anota el cargo, la empresa y la fecha en que postulaste. El panel cuenta los días desde
+            el último contacto y te dice cuándo insistir. En <a href="#ejemplo">Ejemplo</a> puedes
+            ver cómo queda.
+          </p>
+        )}
         <Grupo titulo="Te toca a ti" elementos={porHacer} hoy={hoy} {...accionesDeFila} />
         <Grupo titulo="Esperando respuesta" elementos={enEspera} hoy={hoy} {...accionesDeFila} />
-        <Grupo titulo="Cerradas" elementos={cerradas} hoy={hoy} {...accionesDeFila} />
+        <Grupo titulo="Cerradas" elementos={cerradas} hoy={hoy} plegable {...accionesDeFila} />
         {origen === 'mias' && (
-          <Respaldo postulaciones={postulaciones} hoy={hoy} alRestaurar={reemplazarTodas} />
+          <Respaldo
+            postulaciones={postulaciones}
+            hoy={hoy}
+            alRestaurar={(recuperadas) =>
+              cambios.reemplazarTodas(recuperadas, 'Respaldo restaurado.')
+            }
+          />
         )}
       </main>
+      {aviso !== null && (
+        <Aviso
+          key={aviso.id}
+          texto={aviso.texto}
+          alDeshacer={aviso.anteriores && (() => cambios.deshacer(aviso.anteriores!))}
+          alCerrar={cambios.cerrarAviso}
+        />
+      )}
       {formularioAbierto && (
         <Formulario
           postulacion={enEdicion}
           hoy={hoy}
           alGuardar={guardar}
-          alEliminar={confirmarEliminacion}
+          alEliminar={eliminar}
           alCancelar={() => setFormularioAbierto(false)}
         />
       )}

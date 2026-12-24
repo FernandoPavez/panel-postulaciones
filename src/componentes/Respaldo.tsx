@@ -9,7 +9,7 @@ interface Props {
 }
 
 export function Respaldo({ postulaciones, hoy, alRestaurar }: Props) {
-  const [mensaje, setMensaje] = useState('');
+  const [error, setError] = useState('');
 
   function descargar() {
     const contenido = JSON.stringify(postulaciones, null, 2);
@@ -28,15 +28,15 @@ export function Respaldo({ postulaciones, hoy, alRestaurar }: Props) {
       return;
     }
 
+    setError('');
     try {
       const recuperadas = leerRespaldo(await archivo.text());
       const pregunta = `El respaldo tiene ${recuperadas.length} postulaciones y reemplazará las ${postulaciones.length} actuales. ¿Continuar?`;
       if (window.confirm(pregunta)) {
         alRestaurar(recuperadas);
-        setMensaje('Respaldo restaurado.');
       }
     } catch {
-      setMensaje('Ese archivo no es un respaldo de este panel. Elige uno descargado desde aquí.');
+      setError('Ese archivo no es un respaldo de este panel. Elige uno descargado desde aquí.');
     }
 
     // Sin esto, elegir el mismo archivo otra vez no avisa del cambio.
@@ -59,7 +59,7 @@ export function Respaldo({ postulaciones, hoy, alRestaurar }: Props) {
           <input type="file" accept="application/json,.json" onChange={restaurar} />
         </label>
       </div>
-      <p role="status">{mensaje}</p>
+      <p role="alert">{error}</p>
     </section>
   );
 }

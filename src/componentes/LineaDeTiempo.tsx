@@ -14,6 +14,10 @@ function calcularPosicion(fecha: string, hoy: string): number {
   return Math.min(100, Math.max(0, porcentaje));
 }
 
+function estaEnLaEscala(fecha: string, hoy: string): boolean {
+  return fecha >= sumarDias(hoy, -DIAS_ANTES) && fecha <= sumarDias(hoy, DIAS_DESPUES);
+}
+
 export function EscalaDeFechas({ hoy }: { hoy: string }) {
   return (
     <div className="escala" aria-hidden="true">
@@ -50,7 +54,13 @@ export function LineaDeTiempo({ postulacion, seguimiento, hoy }: PropsDeLinea) {
       {fechaLimite !== null && diasDeAtraso > 0 && (
         <Tramo clase="tramo-atraso" desde={fechaLimite} hasta={hoy} hoy={hoy} />
       )}
-      <span className="marca-contacto" style={{ left: `${calcularPosicion(ultimoContacto, hoy)}%` }} />
+      {/* Un punto en el borde parecería una fecha exacta, por eso solo se dibuja si cabe. */}
+      {estaEnLaEscala(ultimoContacto, hoy) && (
+        <span
+          className="marca-contacto"
+          style={{ left: `${calcularPosicion(ultimoContacto, hoy)}%` }}
+        />
+      )}
     </div>
   );
 }
@@ -65,5 +75,9 @@ interface PropsDeTramo {
 function Tramo({ clase, desde, hasta, hoy }: PropsDeTramo) {
   const inicio = calcularPosicion(desde, hoy);
   const ancho = calcularPosicion(hasta, hoy) - inicio;
+  // Un tramo que cae completo fuera de la escala dejaría una marca suelta en el borde.
+  if (ancho === 0) {
+    return null;
+  }
   return <span className={`tramo ${clase}`} style={{ left: `${inicio}%`, width: `${ancho}%` }} />;
 }

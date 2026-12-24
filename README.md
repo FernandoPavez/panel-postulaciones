@@ -59,6 +59,8 @@ El recorrido completo es: datos guardados → `usarPostulaciones` → `agrupar` 
 - **Los ejemplos son la vista inicial.** Los datos propios nunca forman parte del código ni de lo que se publica.
 - **Las fechas de los ejemplos se calculan desde hoy.** Así la muestra no envejece.
 
+- **Los cambios se pueden deshacer.** Cada acción muestra un aviso con «Deshacer», también al eliminar. Es más rápido que confirmar antes y perdona los errores. Dura hasta el siguiente cambio o hasta recargar.
+
 ## Limitaciones
 
 - Si se borran los datos del navegador, se pierden las postulaciones. Para eso está el respaldo.

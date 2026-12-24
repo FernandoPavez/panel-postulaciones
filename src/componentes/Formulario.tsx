@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import {
   ETAPAS,
   NOMBRES_DE_ETAPA,
@@ -18,9 +18,13 @@ interface Props {
 
 export function Formulario({ postulacion, hoy, alGuardar, alEliminar, alCancelar }: Props) {
   const ventana = useRef<HTMLDialogElement>(null);
+  const [fechaPostulacion, setFechaPostulacion] = useState(postulacion?.fechaPostulacion ?? hoy);
+  // Es null mientras no se elija: al agregar, el último contacto es el mismo día en que postulé.
+  const [contactoElegido, setContactoElegido] = useState(postulacion?.ultimoContacto ?? null);
 
   // showModal() bloquea el fondo, mantiene el foco dentro y permite cerrar con Escape.
-  useEffect(() => {
+  // Al ser un efecto de layout, close() alcanza a devolver el foco al botón que abrió la ventana.
+  useLayoutEffect(() => {
     const dialogo = ventana.current;
     dialogo?.showModal();
     return () => dialogo?.close();
@@ -70,7 +74,8 @@ export function Formulario({ postulacion, hoy, alGuardar, alEliminar, alCancelar
             <input
               type="date"
               name="fechaPostulacion"
-              defaultValue={postulacion?.fechaPostulacion ?? hoy}
+              value={fechaPostulacion}
+              onChange={(evento) => setFechaPostulacion(evento.target.value)}
               max={hoy}
               required
             />
@@ -80,7 +85,9 @@ export function Formulario({ postulacion, hoy, alGuardar, alEliminar, alCancelar
             <input
               type="date"
               name="ultimoContacto"
-              defaultValue={postulacion?.ultimoContacto ?? hoy}
+              value={contactoElegido ?? fechaPostulacion}
+              onChange={(evento) => setContactoElegido(evento.target.value)}
+              min={fechaPostulacion}
               aria-describedby="ayuda-contacto"
               required
             />

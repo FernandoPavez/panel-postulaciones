@@ -3,15 +3,30 @@ import { ETAPAS, type Postulacion } from './tipos.ts';
 export const CLAVE_DE_GUARDADO = 'panel-postulaciones';
 
 export function leerPostulaciones(): Postulacion[] {
-  const texto = localStorage.getItem(CLAVE_DE_GUARDADO);
+  const texto = leerTextoGuardado();
   if (texto === null) {
     return [];
   }
   return JSON.parse(texto);
 }
 
-export function guardarPostulaciones(postulaciones: Postulacion[]): void {
-  localStorage.setItem(CLAVE_DE_GUARDADO, JSON.stringify(postulaciones));
+// Con las cookies bloqueadas, el navegador lanza un error al usar localStorage.
+// Los ejemplos deben poder verse igual.
+function leerTextoGuardado(): string | null {
+  try {
+    return localStorage.getItem(CLAVE_DE_GUARDADO);
+  } catch {
+    return null;
+  }
+}
+
+export function guardarPostulaciones(postulaciones: Postulacion[]): boolean {
+  try {
+    localStorage.setItem(CLAVE_DE_GUARDADO, JSON.stringify(postulaciones));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 // Un respaldo es un archivo que alguien pudo editar o confundir con otro, por eso se revisa antes de usarlo.
